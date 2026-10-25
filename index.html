@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sAYUsn2B1TaByQPxbvl/vu+MxnOwzETTA/f5CMI3YSM='; style-src 'sha256-m+uz7U3MYHeZDvy/6yzPHfqZH5bx8JWGowwHbQFiLUI='; base-uri 'none'; form-action 'none'">
+<title>Email FilmLight support</title>
+<style>
+:root{--bg:#f6f6f7;--card:#fff;--text:#1d1d20;--muted:#5d5f66;--line:#d9dade;--accent:#5865f2;--accent-text:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#1e1f22;--card:#2b2d31;--text:#f2f3f5;--muted:#b5bac1;--line:#3f4147;--accent:#5865f2;--accent-text:#fff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.4rem;margin:0 0 4px}
+p{margin:0 0 16px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 0 16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}
+.label{font-weight:600}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;max-height:50vh;overflow:auto}
+button,a.button{font:inherit;border:0;border-radius:8px;padding:10px 16px;cursor:pointer;text-decoration:none;display:inline-block}
+a.button{background:var(--accent);color:var(--accent-text);font-weight:600}
+button{background:var(--line);color:var(--text);padding:6px 12px;font-size:.9rem}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+  <h1>Email FilmLight support</h1>
+  <div id="empty">
+    <p>This page opens an email to FilmLight support that Blot prepared in the Baselight Users Discord. Run <b>/rt</b> in Discord to prepare one.</p>
+  </div>
+  <div id="ready" class="hidden">
+    <p id="hint">Your email app should open with everything filled in. If it doesn't, press <b>Open email</b>, or <b>Copy all</b> and paste it into a new email.</p>
+    <p><a id="open" class="button" href="#">Open email</a> <button id="copy">Copy all</button></p>
+    <div class="card"><pre id="all"></pre></div>
+    <p>Attach any images listed in Discord before sending. Nothing on this page is stored or sent anywhere except by your own email app.</p>
+  </div>
+</main>
+<script>
+(function () {
+  "use strict";
+  // Fixed on purpose: a link can fill in the subject and message, never the recipient.
+  var TO = "baselight-support@filmlight.ltd.uk";
+  // A link opened in an existing tab only changes the part after "#": read it afresh.
+  window.addEventListener("hashchange", function () { window.location.reload(); });
+  var LIMIT = 6000;
+  var MAILTO_LIMIT = 1900;  // longer mailto links get cut off by some email apps
+  var params = new URLSearchParams(window.location.hash.slice(1));
+  var subject = (params.get("s") || "").slice(0, 300);
+  var body = (params.get("b") || "").slice(0, LIMIT);
+  if (!subject && !body) return;
+  var start = "mailto:" + TO + "?subject=" + encodeURIComponent(subject);
+  var mailto = start + "&body=" + encodeURIComponent(body.replace(/\r?\n/g, "\r\n"));
+  var fits = mailto.length <= MAILTO_LIMIT;
+  var all = "To: " + TO + "\nSubject: " + subject + "\n\n" + body;
+  document.getElementById("empty").classList.add("hidden");
+  document.getElementById("ready").classList.remove("hidden");
+  document.getElementById("all").textContent = all;
+  document.getElementById("open").href = fits ? mailto : start;
+  if (!fits) {
+    document.getElementById("hint").textContent =
+      "This report is long, so your email app can't take it all from a link. Press Copy all, then Open email, and paste it in as the message.";
+  }
+  var copy = document.getElementById("copy");
+  copy.addEventListener("click", function () {
+    // Long reports are pasted as the message, so they don't need the To and Subject lines.
+    var text = fits ? all : body;
+    var done = function () { copy.textContent = "Copied"; setTimeout(function () { copy.textContent = "Copy all"; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { copy.textContent = "Select and copy"; });
+    } else {
+      copy.textContent = "Select and copy";
+    }
+  });
+  if (fits) window.location.href = mailto;
+})();
+</script>
+</body>
+</html>
