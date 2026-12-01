@@ -32,8 +32,8 @@ button{background:var(--line);color:var(--text);padding:6px 12px;font-size:.9rem
     <p>This page opens an email to FilmLight that Blot prepared in the Baselight Users Discord. Run <b>/rt</b> in Discord to prepare one.</p>
   </div>
   <div id="ready" class="hidden">
-    <p id="hint">Your email app should open with everything filled in. If it doesn't, press <b>Open email</b>, or <b>Copy all</b> and paste it into a new email.</p>
-    <p><a id="open" class="button" href="#">Open email</a> <button id="copy">Copy all</button></p>
+    <p id="hint">Your email app should open with everything filled in. If it doesn't, press <b>Open Email</b>, or <b>Copy Email</b> and paste it into a new email.</p>
+    <p><a id="open" class="button" href="#">Open Email</a> <button id="copy">Copy Email</button></p>
     <div class="card"><pre id="all"></pre></div>
     <p>Attach any images listed in Discord before sending. Nothing on this page is stored or sent anywhere except by your own email app.</p>
   </div>
@@ -61,13 +61,13 @@ button{background:var(--line);color:var(--text);padding:6px 12px;font-size:.9rem
   document.getElementById("open").href = fits ? mailto : start;
   if (!fits) {
     document.getElementById("hint").textContent =
-      "This report is long, so your email app can't take it all from a link. Press Copy all, then Open email, and paste it in as the message.";
+      "This report is long, so your email app can't take it all from a link. Press Copy Email, then Open Email, and paste it in as the message.";
   }
   var copy = document.getElementById("copy");
   copy.addEventListener("click", function () {
     // Long reports are pasted as the message, so they don't need the To and Subject lines.
     var text = fits ? all : body;
-    var done = function () { copy.textContent = "Copied"; setTimeout(function () { copy.textContent = "Copy all"; }, 1500); };
+    var done = function () { copy.textContent = "Copied"; setTimeout(function () { copy.textContent = "Copy Email"; }, 1500); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, function () { copy.textContent = "Select and copy"; });
     } else {
